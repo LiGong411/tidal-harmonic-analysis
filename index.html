@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>潮汐调和分析系统 · GB 12327—2022</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="mark">TH</div>
+    <div class="brand-text">
+      <h1>潮汐调和分析系统</h1>
+      <p>海道测量水位控制 · 调和常数 · 理论最低潮面</p>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="std-badge">GB 12327—2022《海道测量规范》</div>
+    <div class="status-badge" id="statusBadge"><span class="dot"></span>未载入数据</div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <nav id="nav">
+      <button class="nav-item active" data-panel="data"><span class="idx">01</span><span>数据与检查</span></button>
+      <button class="nav-item" data-panel="settings"><span class="idx">02</span><span>分析设置</span></button>
+      <button class="nav-item" data-panel="results"><span class="idx">03</span><span>调和常数</span></button>
+      <button class="nav-item" data-panel="predict"><span class="idx">04</span><span>潮汐预报</span></button>
+      <button class="nav-item" data-panel="datum"><span class="idx">05</span><span>深度基准面</span></button>
+      <button class="nav-item" data-panel="transfer"><span class="idx">06</span><span>基准传递</span></button>
+      <button class="nav-item" data-panel="report"><span class="idx">07</span><span>成果报告</span></button>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="foot-title">计算依据</div>
+      <p>9.4.3 潮汐调和分析</p>
+      <p>附录 I 最小二乘潮汐调和分析法</p>
+      <p>附录 J 深度基准面确定方法</p>
+      <div class="foot-ver">Version 1.0.0</div>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- 01 数据与检查 -->
+    <section class="panel active" id="panel-data">
+      <div class="panel-head">
+        <div>
+          <h2>数据与检查</h2>
+          <p class="sub">导入验潮站水位观测序列，按规范要求检查记录时长、采样间隔与数据完整性。</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn ghost" id="btnDemo">载入示例数据</button>
+          <button class="btn ghost" id="btnClear">清空</button>
+        </div>
+      </div>
+
+      <div class="notice-row">
+        <div class="notice"><b>短期验潮站</b><span>与长期站同步观测 ≥ 30 d（9.1.2）</span></div>
+        <div class="notice"><b>恢复短期站</b><span>同步观测 ≥ 15 d</span></div>
+        <div class="notice"><b>临时验潮站</b><span>同步观测 ≥ 3 d，含大潮日</span></div>
+        <div class="notice"><b>成果输出</b><span>采样 ≥ 1 Hz，输出间隔 ≤ 10 min（9.3.4）</span></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h3>数据导入</h3><span class="tag">CSV / TXT</span></div>
+          <div class="dropzone" id="dropZone">
+            <div class="dz-icon">↓</div>
+            <div class="dz-title">拖入文件，或 <label class="link">选择文件<input type="file" id="fileInput" accept=".csv,.txt,.dat,text/plain" hidden></label></div>
+            <div class="dz-hint">支持“日期 时间 水位”“日期,时间,水位”“20240101 0000 水位”等格式；-999 视为缺测。可载入 samples 目录下的示例 CSV。</div>
+          </div>
+          <div class="field-row">
+            <label class="field">
+              <span>时间基准</span>
+              <select id="tzSelect">
+                <option value="8" selected>北京时（UTC+8）</option>
+                <option value="0">UTC</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>水位单位</span>
+              <select id="unitSelect">
+                <option value="m" selected>米（m）</option>
+                <option value="cm">厘米（cm，自动换算）</option>
+              </select>
+            </label>
+            <label class="check"><input type="checkbox" id="rejectOutliers" checked> 自动剔除粗差（3.5σ）</label>
+          </div>
+          <div class="field">
+            <span>或粘贴数据</span>
+            <textarea id="pasteArea" rows="6" placeholder="2024-03-01 00:00,2.134&#10;2024-03-01 00:10,2.201&#10;2024-03-01 00:20,2.286"></textarea>
+          </div>
+          <div class="actions">
+            <button class="btn primary" id="btnParsePaste">解析粘贴数据</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>质量检查</h3><span class="tag" id="qcTag">待载入</span></div>
+          <div class="stat-grid" id="qcStats">
+            <div class="stat"><span>有效样本</span><b>—</b></div>
+            <div class="stat"><span>记录时长</span><b>—</b></div>
+            <div class="stat"><span>采样间隔</span><b>—</b></div>
+            <div class="stat"><span>缺测率</span><b>—</b></div>
+            <div class="stat"><span>水位范围</span><b>—</b></div>
+            <div class="stat"><span>数据间断</span><b>—</b></div>
+          </div>
+          <div class="tz-check" id="tzCheck" hidden>
+            <span class="tz-ic">时</span>
+            <div class="tz-body"><b id="tzTitle">时间基准</b><span id="tzDetail"></span></div>
+            <button class="btn ghost" id="btnShift8" hidden>整体 +8 h 换算</button>
+          </div>
+          <div class="issues" id="qcIssues"><div class="empty">载入数据后显示检查结论。</div></div>
+          <div class="actions">
+            <button class="btn primary" id="btnGoSettings" disabled>下一步：分析设置</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="previewCard" hidden>
+        <div class="card-head"><h3>数据预览</h3><span class="tag" id="previewTag"></span></div>
+        <div class="table-wrap short">
+          <table class="data-table" id="previewTable">
+            <thead><tr><th>序号</th><th>时间（北京时）</th><th class="num">水位 (m)</th><th class="num">间隔 (min)</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 分析设置 -->
+    <section class="panel" id="panel-settings">
+      <div class="panel-head">
+        <div>
+          <h2>分析设置</h2>
+          <p class="sub">按记录时长自动选择分析方法（附录 I.4 / I.5），并确定参与分析的分潮与差比关系。</p>
+        </div>
+        <div class="head-actions"><button class="btn primary" id="btnAnalyse" disabled>开始调和分析</button></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h3>分析方法</h3></div>
+          <label class="field">
+            <span>分析模式</span>
+            <select id="modeSelect">
+              <option value="auto" selected>自动判定（推荐）</option>
+              <option value="short">短期资料：约束平差（&lt; 1 年）</option>
+              <option value="long">长期资料：时变交点订正（1～18.6 年）</option>
+              <option value="verylong">超长期：不施加交点订正（≥ 18.6 年）</option>
+            </select>
+          </label>
+          <div class="method-note" id="modeNote">自动判定将依据记录时长选择 I.4 或 I.5 对应模型。</div>
+          <div class="divider"></div>
+          <div class="card-head compact"><h3>长周期分潮借用值</h3></div>
+          <p class="hint">记录不足 1 年（Sa）或 2 年（SSa）时，按 J.3.3 借用邻近长期验潮站成果，仅参与深度基准面计算。</p>
+          <div class="field-row four">
+            <label class="field"><span>Sa 振幅 (m)</span><input type="number" id="saH" value="0" step="0.001"></label>
+            <label class="field"><span>Sa 迟角 (°)</span><input type="number" id="saG" value="0" step="0.1"></label>
+            <label class="field"><span>SSa 振幅 (m)</span><input type="number" id="ssaH" value="0" step="0.001"></label>
+            <label class="field"><span>SSa 迟角 (°)</span><input type="number" id="ssaG" value="0" step="0.1"></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>参与分析的分潮</h3><span class="tag">13 个主要分潮</span></div>
+          <div class="const-grid" id="constGrid"></div>
+          <p class="hint">记录满 1 年（Sa）/ 2 年（SSa）时自动勾选长周期分潮；取消勾选可排除明显受地形干扰的分潮，M2、S2、K1、O1 建议保留。</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>Rayleigh 分辨与差比约束</h3><span class="tag" id="rayleighTag">分析后更新</span></div>
+        <div class="table-wrap">
+          <table class="data-table" id="rayleighTable">
+            <thead><tr><th>分潮</th><th>最近分潮</th><th class="num">角速率差 (°/h)</th><th class="num">所需记录长度 (d)</th><th>当前资料</th><th>处理方式</th></tr></thead>
+            <tbody><tr><td colspan="6" class="empty">载入数据并设置后显示。</td></tr></tbody>
+          </table>
+        </div>
+        <div class="divider"></div>
+        <div class="card-head compact"><h3>差比关系参数</h3><span class="hint inline">κ = H<sub>随从</sub>/H<sub>主</sub>，φ = g<sub>随从</sub> − g<sub>主</sub></span></div>
+        <div class="table-wrap">
+          <table class="data-table" id="tieTable">
+            <thead><tr><th>随从分潮</th><th>主分潮</th><th class="num">振幅比 κ</th><th class="num">迟角差 φ (°)</th><th>处理</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="hint">默认值为经验值；工程应用应优先采用邻近长期验潮站的分析结果（附录 I.5）。</p>
+      </div>
+
+      <div class="analysis-msg" id="analysisMsg"></div>
+    </section>
+
+    <!-- 03 调和常数 -->
+    <section class="panel" id="panel-results">
+      <div class="panel-head">
+        <div>
+          <h2>调和常数成果</h2>
+          <p class="sub" id="resultSub">—</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn ghost" id="btnExportConst">导出 CSV</button>
+          <button class="btn primary" id="btnToPredict">进入潮汐预报</button>
+        </div>
+      </div>
+
+      <div class="stat-grid six">
+        <div class="stat"><span>平均海面（验潮零点上）</span><b id="statMean">—</b></div>
+        <div class="stat"><span>残差中误差</span><b id="statRmse">—</b></div>
+        <div class="stat"><span>决定系数 R²</span><b id="statR2">—</b></div>
+        <div class="stat"><span>有效样本 / 参数</span><b id="statN">—</b></div>
+        <div class="stat"><span>单位权中误差</span><b id="statSigma">—</b></div>
+        <div class="stat"><span>分析方法</span><b id="statMode">—</b></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>实测与拟合水位</h3><div class="legend" id="legendObs"></div></div>
+        <div class="chart-box tall"><canvas id="chartObs"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>残差序列</h3><span class="tag" id="residualTag"></span></div>
+        <div class="chart-box"><canvas id="chartRes"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>调和常数表</h3><span class="tag">H 取位至 0.001 m，g 取位至 0.1°</span></div>
+        <div class="table-wrap">
+          <table class="data-table" id="constTable">
+            <thead>
+              <tr><th>分潮</th><th>类型</th><th class="num">σ (°/h)</th><th class="num">H (m)</th><th class="num">g (°)</th><th class="num">σH (cm)</th><th class="num">σg (°)</th><th class="num">f</th><th class="num">u (°)</th><th>估计方式</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>分潮振幅分布</h3></div>
+        <div class="bars" id="ampBars"></div>
+      </div>
+    </section>
+
+    <!-- 04 潮汐预报 -->
+    <section class="panel" id="panel-predict">
+      <div class="panel-head">
+        <div>
+          <h2>潮汐预报</h2>
+          <p class="sub">按调和常数与交点订正因子进行天文潮预报，可输出至深度基准面或 1985 国家高程基准。</p>
+        </div>
+        <div class="head-actions"><button class="btn ghost" id="btnExportPred">导出预报 CSV</button></div>
+      </div>
+
+      <div class="card">
+        <div class="field-row five">
+          <label class="field"><span>起始时间</span><input type="datetime-local" id="predStart"></label>
+          <label class="field"><span>结束时间</span><input type="datetime-local" id="predEnd"></label>
+          <label class="field"><span>步长</span>
+            <select id="predStep">
+              <option value="60">60 min</option>
+              <option value="30">30 min</option>
+              <option value="10" selected>10 min</option>
+              <option value="5">5 min</option>
+            </select>
+          </label>
+          <label class="field"><span>起算面</span>
+            <select id="predDatum">
+              <option value="msl" selected>平均海面</option>
+              <option value="chart">深度基准面（以上为正）</option>
+              <option value="height">1985 国家高程基准</option>
+            </select>
+          </label>
+          <label class="field"><span>交点订正</span>
+            <select id="predNodal"><option value="1" selected>施加 f、u</option><option value="0">不施加</option></select>
+          </label>
+        </div>
+        <div class="field-row">
+          <label class="field" id="wrapMslElev"><span>平均海面在 1985 高程基准中的高程 (m)</span><input type="number" id="mslElev" value="0" step="0.001" disabled></label>
+          <label class="field"><span>深度基准面 L 值 (m)</span><input type="number" id="datumLInput" value="0" step="0.001"></label>
+          <div class="actions align-end"><button class="btn primary" id="btnPredict">生成预报</button></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>预报水位过程</h3><span class="tag" id="predTag">—</span></div>
+        <div class="chart-box tall"><canvas id="chartPred"></canvas></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h3>高、低潮特征值</h3><span class="tag" id="extremeTag">—</span></div>
+          <div class="table-wrap short">
+            <table class="data-table" id="extremeTable">
+              <thead><tr><th>类型</th><th>时间</th><th class="num">潮位 (m)</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>预报统计</h3></div>
+          <div class="stat-grid" id="predStats">
+            <div class="stat"><span>最高潮位</span><b>—</b></div>
+            <div class="stat"><span>最低潮位</span><b>—</b></div>
+            <div class="stat"><span>平均潮位</span><b>—</b></div>
+            <div class="stat"><span>最大潮差</span><b>—</b></div>
+          </div>
+          <p class="hint">天文潮预报不含风暴增水、径流与余水位影响；水位改正应另行叠加余水位。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 深度基准面 -->
+    <section class="panel" id="panel-datum">
+      <div class="panel-head">
+        <div>
+          <h2>深度基准面</h2>
+          <p class="sub">按附录 J.1 组合法计算理论最低潮面，并以 18.6 年逐时预报最低潮位进行校核。</p>
+        </div>
+        <div class="head-actions"><button class="btn ghost" id="btnNumLat">18.6 年数值校核</button></div>
+      </div>
+
+      <div class="stat-grid six">
+        <div class="stat"><span>潮型系数 F</span><b id="datumF">—</b></div>
+        <div class="stat"><span>潮型</span><b id="datumType">—</b></div>
+        <div class="stat"><span>采用交点因子组</span><b id="datumFset">—</b></div>
+        <div class="stat accent"><span>理论最低潮面 L（平均海面下）</span><b id="datumL">—</b></div>
+        <div class="stat"><span>极值相角 φ<sub>K1</sub></span><b id="datumPhi">—</b></div>
+        <div class="stat"><span>数值校核差</span><b id="datumCheck">—</b></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>组合极值曲线</h3><span class="tag">式 (J.1)</span></div>
+        <div class="chart-box"><canvas id="chartLat"></canvas></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h3>组合项分解</h3><span class="tag" id="latSetTag">—</span></div>
+          <div class="table-wrap">
+            <table class="data-table" id="latTable">
+              <thead><tr><th>组合项</th><th class="num">数值 (m)</th><th>说明</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>计算说明</h3></div>
+          <ul class="notes">
+            <li>按式 (J.1) 在 φ<sub>K1</sub> ∈ [0°, 360°] 内搜索极小值，L = −min[·]。</li>
+            <li>半日潮海区、日潮海区分别采用表 J.1 对应交点因子；混合潮海区取两组结果较大者。</li>
+            <li>Sa、SSa 未参与分析时采用“分析设置”中的借用值。</li>
+            <li>长期站 L 值精度应优于 10 cm，短期站与临时站应优于 15 cm（9.1.3、9.1.4）。</li>
+            <li>短期站基准面建议同时采用潮差比法、振幅和比值法传递并比对（J.3）。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 基准传递 -->
+    <section class="panel" id="panel-transfer">
+      <div class="panel-head">
+        <div>
+          <h2>深度基准面传递</h2>
+          <p class="sub">短期站、临时验潮站按附录 J.3 由邻近长期验潮站传递深度基准值。</p>
+        </div>
+      </div>
+
+      <div class="tabs" id="transferTabs">
+        <button class="tab active" data-tab="range">J.3.1 潮差比法</button>
+        <button class="tab" data-tab="amp">J.3.2 振幅和比值法</button>
+        <button class="tab" data-tab="direct">J.3.3 直接计算法</button>
+        <button class="tab" data-tab="spatial">J.3.4 空间插值法</button>
+      </div>
+
+      <div class="card tab-panel active" id="tab-range">
+        <div class="card-head"><h3>最大潮差比传递</h3><span class="tag">式 (J.3)～(J.5)</span></div>
+        <div class="grid-2">
+          <div>
+            <label class="field"><span>长期验潮站 A 同步水位（时间,水位）</span><textarea id="rangeSeriesA" rows="8" placeholder="2024-03-01 00:00,2.15&#10;2024-03-01 00:10,2.24"></textarea></label>
+          </div>
+          <div>
+            <label class="field"><span>待定站 P 同步水位（时间,水位）</span><textarea id="rangeSeriesP" rows="8" placeholder="2024-03-01 00:00,2.31&#10;2024-03-01 00:10,2.42"></textarea></label>
+          </div>
+        </div>
+        <div class="field-row">
+          <label class="field"><span>长期站深度基准值 L<sub>A</sub> (m)</span><input type="number" id="rangeLA" value="2.10" step="0.001"></label>
+          <label class="field"><span>最大潮差比统计方式</span>
+            <select id="rangeMode">
+              <option value="ls" selected>最小二乘拟合（含潮时差）</option>
+              <option value="range">同步最大潮差比</option>
+            </select>
+          </label>
+          <div class="actions align-end"><button class="btn primary" id="btnRange">计算传递值</button></div>
+        </div>
+        <div class="result-box" id="rangeResult"><span class="empty">输入两站同步数据后计算。</span></div>
+      </div>
+
+      <div class="card tab-panel" id="tab-amp">
+        <div class="card-head"><h3>主要分潮振幅和比值传递</h3><span class="tag">式 (J.6)</span></div>
+        <p class="hint">采用本站已分析的 M2、S2、K1、O1 振幅，与长期站同步期振幅和之比传递。</p>
+        <div class="field-row five">
+          <label class="field"><span>A 站 H<sub>M2</sub> (m)</span><input type="number" id="aM2" value="1.35" step="0.001"></label>
+          <label class="field"><span>A 站 H<sub>S2</sub> (m)</span><input type="number" id="aS2" value="0.42" step="0.001"></label>
+          <label class="field"><span>A 站 H<sub>K1</sub> (m)</span><input type="number" id="aK1" value="0.38" step="0.001"></label>
+          <label class="field"><span>A 站 H<sub>O1</sub> (m)</span><input type="number" id="aO1" value="0.29" step="0.001"></label>
+          <label class="field"><span>A 站 L<sub>A</sub> (m)</span><input type="number" id="ampLA" value="2.10" step="0.001"></label>
+        </div>
+        <div class="actions"><button class="btn primary" id="btnAmp">计算传递值</button></div>
+        <div class="result-box" id="ampResult"><span class="empty">需先完成本站调和分析。</span></div>
+      </div>
+
+      <div class="card tab-panel" id="tab-direct">
+        <div class="card-head"><h3>直接计算法</h3><span class="tag">J.3.3</span></div>
+        <p class="hint">采用本站 11 个分潮调和常数，借用邻近长期站长周期分潮 Sa、SSa，按式 (J.1) 直接计算本站 L 值。</p>
+        <div class="actions"><button class="btn primary" id="btnDirect">按当前成果计算</button></div>
+        <div class="result-box" id="directResult"><span class="empty">需先完成本站调和分析。</span></div>
+      </div>
+
+      <div class="card tab-panel" id="tab-spatial">
+        <div class="card-head"><h3>空间插值</h3><span class="tag">式 (J.7)</span></div>
+        <div class="table-wrap short">
+          <table class="data-table" id="spatialTable">
+            <thead><tr><th>邻近站</th><th class="num">L 值 (m)</th><th class="num">至待定站距离 (km)</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="actions">
+          <button class="btn ghost" id="btnSpatialAdd">添加一行</button>
+          <button class="btn primary" id="btnSpatial">计算插值</button>
+        </div>
+        <div class="result-box" id="spatialResult"><span class="empty">输入邻近站 L 值与距离后计算。</span></div>
+      </div>
+    </section>
+
+    <!-- 07 成果报告 -->
+    <section class="panel" id="panel-report">
+      <div class="panel-head">
+        <div>
+          <h2>成果报告</h2>
+          <p class="sub">汇总数据质量、分析方法、调和常数、精度评定与深度基准面成果，可导出 HTML 或打印为 PDF。</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn ghost" id="btnExportReport">导出 HTML</button>
+          <button class="btn primary" id="btnPrint">打印 / PDF</button>
+        </div>
+      </div>
+
+      <div class="card no-print">
+        <div class="field-row four">
+          <label class="field"><span>项目名称</span><input type="text" id="repProject" placeholder="××港区水深测量"></label>
+          <label class="field"><span>验潮站名称</span><input type="text" id="repStation" placeholder="××验潮站"></label>
+          <label class="field"><span>观测单位</span><input type="text" id="repUnit" placeholder="××测绘院"></label>
+          <label class="field"><span>分析人</span><input type="text" id="repAnalyst" placeholder=""></label>
+        </div>
+        <div class="field-row">
+          <label class="field"><span>报告日期</span><input type="date" id="repDate"></label>
+          <label class="field grow"><span>备注</span><input type="text" id="repNote" placeholder="观测仪器、基准面联测情况等"></label>
+          <div class="actions align-end"><button class="btn primary" id="btnBuildReport" disabled>生成报告</button></div>
+        </div>
+      </div>
+
+      <div class="report-shell">
+        <div id="reportPreview" class="report-preview">
+          <div class="empty">完成调和分析后可生成报告。</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/tidal-core.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

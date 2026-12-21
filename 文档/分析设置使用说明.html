@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>分析设置 · 使用说明 | 潮汐调和分析系统</title>
+<style>
+  :root {
+    --navy: #0b2545;
+    --navy-2: #12355b;
+    --ink: #1b2735;
+    --muted: #5b6b7d;
+    --line: #dbe3ec;
+    --line-2: #eaf0f6;
+    --bg: #eef2f7;
+    --card: #ffffff;
+    --accent: #0e7490;
+    --accent-2: #155e75;
+    --ok: #047857;
+    --warn: #b45309;
+    --bad: #b91c1c;
+    --mono: "Cascadia Mono", "Consolas", "SFMono-Regular", monospace;
+    --shadow: 0 1px 2px rgba(15, 35, 60, .06), 0 10px 28px rgba(15, 35, 60, .06);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", sans-serif;
+    font-size: 14.5px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* 顶栏 */
+  .topbar {
+    background: linear-gradient(90deg, #0a1f3c 0%, #0d2c50 55%, #123a63 100%);
+    color: #fff;
+    padding: 20px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .topbar::after {
+    content: "";
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+    background-size: 22px 22px;
+    pointer-events: none;
+  }
+  .topbar-inner { max-width: 1180px; margin: 0 auto; position: relative; z-index: 1; }
+  .kicker {
+    font-size: 12px; letter-spacing: .18em; color: #8fb8d8;
+    text-transform: uppercase; margin-bottom: 6px;
+  }
+  .topbar h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: .02em; }
+  .topbar p { margin: 0; color: #c3d7e8; font-size: 13px; }
+  .topbar .meta { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .topbar .meta span {
+    font-size: 12px; padding: 3px 10px; border-radius: 999px;
+    background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.14);
+  }
+
+  /* 布局 */
+  .layout {
+    max-width: 1180px; margin: 0 auto; padding: 28px 32px 80px;
+    display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 32px;
+  }
+  .toc {
+    position: sticky; top: 24px; align-self: start;
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 10px; padding: 18px 18px 14px; box-shadow: var(--shadow);
+  }
+  .toc h2 {
+    font-size: 12px; letter-spacing: .14em; color: var(--muted);
+    margin: 0 0 10px; font-weight: 600;
+  }
+  .toc ol { margin: 0; padding-left: 18px; }
+  .toc li { margin: 5px 0; font-size: 13px; }
+  .toc a { color: var(--ink); text-decoration: none; }
+  .toc a:hover { color: var(--accent); }
+  .toc .sub { padding-left: 14px; font-size: 12.5px; color: var(--muted); }
+
+  main { min-width: 0; }
+  section {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 10px; padding: 26px 30px 28px; margin-bottom: 22px;
+    box-shadow: var(--shadow);
+  }
+  section > h2 {
+    margin: 0 0 4px; font-size: 20px; color: var(--navy);
+    display: flex; align-items: center; gap: 10px;
+  }
+  section > h2 .no {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; border-radius: 7px;
+    background: var(--navy); color: #fff; font-size: 13px; font-weight: 600;
+    font-family: var(--mono);
+  }
+  section > .lead { margin: 0 0 18px; color: var(--muted); font-size: 13.5px; }
+  h3 {
+    font-size: 15.5px; margin: 26px 0 8px; color: var(--navy-2);
+    padding-left: 10px; border-left: 3px solid var(--accent);
+  }
+  h3:first-of-type { margin-top: 8px; }
+  p { margin: 8px 0; }
+  ul, ol { margin: 8px 0; padding-left: 22px; }
+  li { margin: 4px 0; }
+  code {
+    font-family: var(--mono); font-size: 12.8px;
+    background: #f1f5f9; border: 1px solid var(--line-2);
+    border-radius: 4px; padding: 1px 5px; color: #0f3f57;
+  }
+  strong { color: #0d2c50; }
+
+  /* 表格 */
+  .table-wrap { overflow-x: auto; margin: 12px 0 6px; border: 1px solid var(--line); border-radius: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; }
+  th, td { padding: 8px 11px; border-bottom: 1px solid var(--line-2); text-align: left; vertical-align: top; }
+  thead th {
+    background: #f4f8fc; color: #33475b; font-weight: 600;
+    border-bottom: 1px solid var(--line); white-space: nowrap;
+  }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:nth-child(even) { background: #fbfdff; }
+  td.num, th.num { text-align: right; font-family: var(--mono); font-size: 12.5px; white-space: nowrap; }
+  td.name { font-weight: 600; color: var(--navy-2); }
+  .table-note { font-size: 12.5px; color: var(--muted); margin: 4px 0 0; }
+
+  /* 标签 */
+  .pill {
+    display: inline-block; font-size: 11.5px; padding: 1px 8px;
+    border-radius: 999px; border: 1px solid; white-space: nowrap;
+  }
+  .pill.ok { color: var(--ok); border-color: #a7d8c2; background: #f0fbf6; }
+  .pill.warn { color: var(--warn); border-color: #f0d1a8; background: #fff8ee; }
+  .pill.bad { color: var(--bad); border-color: #f0b8b8; background: #fef4f4; }
+  .pill.tied { color: #6d28d9; border-color: #cdbcf5; background: #f7f3ff; }
+  .pill.free { color: var(--ok); border-color: #a7d8c2; background: #f0fbf6; }
+  .pill.borrowed { color: #0369a1; border-color: #b3d9ee; background: #f1f9ff; }
+  .pill.pending { color: var(--muted); border-color: var(--line); background: #f7f9fb; }
+
+  /* 提示块 */
+  .callout {
+    border: 1px solid var(--line); border-left: 4px solid var(--accent);
+    background: #f7fbfd; border-radius: 8px; padding: 12px 16px; margin: 14px 0;
+    font-size: 13.3px;
+  }
+  .callout.warn { border-left-color: var(--warn); background: #fffaf2; }
+  .callout.bad { border-left-color: var(--bad); background: #fef6f6; }
+  .callout .t { font-weight: 600; display: block; margin-bottom: 2px; color: var(--navy-2); }
+
+  /* 界面示意图 */
+  .mock {
+    border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+    margin: 16px 0 8px; background: #f7f9fc;
+  }
+  .mock-bar {
+    background: linear-gradient(90deg, #0a1f3c, #123a63); color: #fff;
+    padding: 9px 14px; font-size: 12px; display: flex; justify-content: space-between;
+  }
+  .mock-body { padding: 14px; display: grid; gap: 12px; }
+  .mock-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .mock-box {
+    background: #fff; border: 1px solid var(--line); border-radius: 7px;
+    padding: 10px 12px; font-size: 12px; color: #33475b;
+  }
+  .mock-box b { display: block; font-size: 12.5px; color: var(--navy); margin-bottom: 4px; }
+  .mock-box small { color: var(--muted); display: block; line-height: 1.6; }
+  .mock-btn {
+    display: inline-block; background: var(--accent); color: #fff;
+    padding: 2px 10px; border-radius: 5px; font-size: 11px;
+  }
+  .mock-full { grid-column: 1 / -1; }
+  .legend-inline { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .legend-inline i {
+    display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+    margin-right: 4px; vertical-align: middle;
+  }
+
+  /* 公式 */
+  .formula {
+    font-family: var(--mono); font-size: 13px; background: #f4f8fc;
+    border: 1px solid var(--line-2); border-radius: 7px;
+    padding: 9px 14px; margin: 10px 0; color: #0f3f57; overflow-x: auto;
+  }
+
+  /* 步骤 */
+  .steps { counter-reset: st; list-style: none; padding-left: 0; }
+  .steps > li {
+    counter-increment: st; position: relative; padding-left: 38px; margin: 12px 0;
+  }
+  .steps > li::before {
+    content: counter(st); position: absolute; left: 0; top: 1px;
+    width: 24px; height: 24px; border-radius: 50%;
+    background: #e6f2f7; color: var(--accent-2); border: 1px solid #c4e0ea;
+    font-size: 12px; font-weight: 600; display: flex;
+    align-items: center; justify-content: center;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .mini-card {
+    border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px;
+    background: #fbfdff;
+  }
+  .mini-card h4 { margin: 0 0 6px; font-size: 13.5px; color: var(--navy-2); }
+  .mini-card p { margin: 4px 0; font-size: 12.8px; color: var(--muted); }
+
+  footer {
+    max-width: 1180px; margin: 0 auto; padding: 0 32px 40px;
+    color: var(--muted); font-size: 12.5px;
+  }
+
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: 1fr; padding: 20px 18px 60px; }
+    .toc { position: static; }
+    .mock-row, .grid-2 { grid-template-columns: 1fr; }
+    .topbar { padding: 18px 20px; }
+  }
+
+  @media print {
+    body { background: #fff; font-size: 11.5pt; }
+    .topbar { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .layout { display: block; padding: 0; max-width: none; }
+    .toc { display: none; }
+    section {
+      box-shadow: none; border: 0; border-top: 1px solid var(--line);
+      border-radius: 0; padding: 14px 0; margin: 0; page-break-inside: avoid;
+    }
+    section > h2 { page-break-after: avoid; }
+    .table-wrap, .callout, .mock { page-break-inside: avoid; }
+    a { color: inherit; text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="kicker">潮汐调和分析系统 · 功能手册</div>
+    <h1>分析设置（面板 02）使用说明</h1>
+    <p>确定分析方法、参与解算的分潮集合与差比约束，是数据进入最小二乘解算前的唯一控制入口。</p>
+    <div class="meta">
+      <span>依据 GB 12327—2022</span>
+      <span>9.4.3 潮汐调和分析</span>
+      <span>附录 I.4 / I.5</span>
+      <span>J.3.3 长周期分潮借用</span>
+      <span>文档版本 2026-12</span>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+
+  <nav class="toc">
+    <h2>目 录</h2>
+    <ol>
+      <li><a href="#s1">页面定位与作用</a></li>
+      <li><a href="#s2">界面结构总览</a></li>
+      <li><a href="#s3">分析方法</a>
+        <div class="sub">
+          <a href="#s3-1">三种分析模式</a><br>
+          <a href="#s3-2">自动判定规则</a><br>
+          <a href="#s3-3">模式选择建议</a>
+        </div>
+      </li>
+      <li><a href="#s4">长周期分潮借用值</a></li>
+      <li><a href="#s5">参与分析的分潮</a></li>
+      <li><a href="#s6">Rayleigh 分辨与差比约束</a></li>
+      <li><a href="#s7">差比关系参数</a></li>
+      <li><a href="#s8">执行调和分析</a></li>
+      <li><a href="#s9">推荐配置速查</a></li>
+      <li><a href="#s10">与其他面板的耦合</a></li>
+      <li><a href="#s11">常见问题</a></li>
+      <li><a href="#s12">规范条文对照</a></li>
+    </ol>
+  </nav>
+
+  <main>
+
+    <!-- 1 -->
+    <section id="s1">
+      <h2><span class="no">01</span>页面定位与作用</h2>
+      <p class="lead">“分析设置”是侧边导航中的第 02 个面板，位于“数据与检查”之后、“调和常数”之前。</p>
+
+      <p>该面板承担三件事，且只在点击“开始调和分析”时一次性生效：</p>
+      <ul>
+        <li><strong>选择解算模型</strong>——短期约束平差、长期时变交点订正或超长期不订正；</li>
+        <li><strong>确定未知数个数</strong>——13 个主要分潮中哪些参与最小二乘；</li>
+        <li><strong>确定约束条件</strong>——哪些分潮用差比关系（κ、φ）与主分潮联合求解，哪些独立估计。</li>
+      </ul>
+
+      <p>面板上所有控件最终被打包为一个参数对象，交给核心算法 <code>analyse(records, opts)</code>。因此：</p>
+      <div class="callout">
+        <span class="t">修改设置不会自动重算</span>
+        调整任何选项后，必须重新点击右上角“开始调和分析”，调和常数、深度基准面、预报与报告才会按新设置更新；已生成的旧成果在重算前保持原样。
+      </div>
+
+      <p>页面底部的消息条用于回显本次分析的结论（独立估计 / 约束 / 借用分潮数量、残差中误差、剔除粗差数量与告警）。分析成功后界面会自动跳转到“调和常数”面板，切回本页仍可看到该消息。</p>
+    </section>
+
+    <!-- 2 -->
+    <section id="s2">
+      <h2><span class="no">02</span>界面结构总览</h2>
+      <p class="lead">面板自上而下由标题栏、两张并排卡片、一张整宽卡片和底部消息条组成。</p>
+
+      <div class="mock">
+        <div class="mock-bar">
+          <span>分析设置</span>
+          <span class="mock-btn">开始调和分析</span>
+        </div>
+        <div class="mock-body">
+          <div class="mock-row">
+            <div class="mock-box">
+              <b>分析方法</b>
+              <small>分析模式下拉框 + 动态说明文字</small>
+              <small>长周期分潮借用值：Sa / SSa 的 H、g 四个输入框</small>
+            </div>
+            <div class="mock-box">
+              <b>参与分析的分潮</b>
+              <small>13 个分潮复选框，每项附角速率（°/h）</small>
+            </div>
+          </div>
+          <div class="mock-box mock-full">
+            <b>Rayleigh 分辨与差比约束</b>
+            <small>上表：分潮 / 最近分潮 / 角速率差 / 所需记录长度 / 当前资料 / 处理方式</small>
+            <small>下表：随从分潮 / 主分潮 / 振幅比 κ / 迟角差 φ / 处理</small>
+          </div>
+          <div class="mock-box mock-full">
+            <b>分析消息条</b>
+            <small>绿色为成功摘要，红色为失败原因</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th style="width:180px">区域</th><th>功能</th><th style="width:150px">生效时机</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="name">分析方法</td><td>选择 short / long / verylong 模式或自动判定；下方说明文字随记录时长实时更新</td><td>点击“开始调和分析”</td></tr>
+            <tr><td class="name">长周期分潮借用值</td><td>Sa、SSa 记录不足时的外部补充值，仅参与深度基准面计算</td><td>点击“开始调和分析”</td></tr>
+            <tr><td class="name">参与分析的分潮</td><td>勾选进入最小二乘的分潮；未勾选者不参与解算</td><td>点击“开始调和分析”</td></tr>
+            <tr><td class="name">Rayleigh 表</td><td>实时判定每个分潮在当前记录长度下能否与最近分潮分离，只读</td><td>勾选分潮 / 载入数据时即时刷新</td></tr>
+            <tr><td class="name">差比关系表</td><td>勾选即施加约束，并可直接修改 κ、φ 数值</td><td>点击“开始调和分析”</td></tr>
+            <tr><td class="name">开始调和分析</td><td>执行解算并跳转成果页；未载入数据时按钮为禁用态</td><td>点击时</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section id="s3">
+      <h2><span class="no">03</span>分析方法</h2>
+      <p class="lead">“分析方法”卡片控制解算模型。下拉框共四个选项，默认“自动判定（推荐）”。</p>
+
+      <h3 id="s3-1">3.1 三种分析模式</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:110px">选项</th>
+              <th style="width:130px">适用记录长度</th>
+              <th>模型行为</th>
+              <th style="width:150px">成果页标注</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="name">自动判定</td>
+              <td>不限</td>
+              <td>按记录时长自动映射到下面三种模式之一，并在说明文字中提示将采用哪一种</td>
+              <td>实际采用模式</td>
+            </tr>
+            <tr>
+              <td class="name">短期资料</td>
+              <td>&lt; 1 年</td>
+              <td>按附录 I.5 组织解算，对无法分辨的分潮用差比关系与主分潮联合求解；交点因子 f、交点订正角 u 逐时计算</td>
+              <td>短期</td>
+            </tr>
+            <tr>
+              <td class="name">长期资料</td>
+              <td>1 ～ 18.6 年</td>
+              <td>按附录 I.4 逐时计算 f、u，各分潮独立估计，不自动施加差比约束</td>
+              <td>长期</td>
+            </tr>
+            <tr>
+              <td class="name">超长期</td>
+              <td>≥ 18.6 年</td>
+              <td>交点订正影响可忽略，取 f = 1、u = 0，按平均交点因子处理</td>
+              <td>超长期</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout">
+        <span class="t">差比勾选不受模式自动改变</span>
+        界面始终把差比表每一行的勾选状态显式传给算法，因此“勾选＝施加约束、取消＝自由估计”在任何模式下都成立。模式只影响交点订正方式与成果标注，不会替你自动勾选或取消差比关系。
+      </div>
+
+      <h3 id="s3-2">3.2 自动判定规则</h3>
+      <p>“自动判定”按记录首末时刻的时间跨度判定，阈值固定：</p>
+      <div class="formula">T = 末条记录时刻 − 首条记录时刻（小时）<br>
+T ≥ 18.6 × 365 d ≈ 6790 d → 超长期<br>
+365 d ≤ T &lt; 6790 d → 长期<br>
+T &lt; 365 d → 短期</div>
+      <p>下拉框下方的说明文字会实时显示判定结果，例如：</p>
+      <ul>
+        <li>已载入 731 d 资料时：<code>当前记录 731.0 d，自动采用：长期资料（1～18.6 年，逐时交点订正）。</code></li>
+        <li>未载入数据时：<code>自动判定将依据记录时长选择 I.4 或 I.5 对应模型。</code></li>
+      </ul>
+
+      <h3 id="s3-3">3.3 模式选择建议</h3>
+      <ul>
+        <li><strong>一般情况保持“自动判定”</strong>，避免人为把长期资料按短期处理而丢失独立估计能力。</li>
+        <li>资料不足 1 年但确有长期站借用成果时，可手动选“短期资料”，并配合差比表把不可分辨分潮约束住。</li>
+        <li>资料超过 18.6 年时，选“超长期”可避免交点订正带来的模型复杂度，结果与长期模式差异通常在厘米级以内。</li>
+        <li>手动指定模式后，说明文字会变为该模式的固定解释，不再随资料长度变化。</li>
+      </ul>
+    </section>
+
+    <!-- 4 -->
+    <section id="s4">
+      <h2><span class="no">04</span>长周期分潮借用值</h2>
+      <p class="lead">Sa（年周期）与 SSa（半年周期）周期极长，短资料无法可靠估计。规范允许借用邻近长期验潮站成果，仅用于深度基准面计算。</p>
+
+      <h3>4.1 生效规则</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th style="width:90px">分潮</th><th style="width:150px">参与解算所需记录</th><th>记录不足时的处理</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="name">Sa</td><td>≥ 1 年</td><td>不进入最小二乘，改用本卡片填写的 H、g，成果表标注 <span class="pill borrowed">借用值</span></td></tr>
+            <tr><td class="name">SSa</td><td>≥ 2 年</td><td>同上</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>要点：</p>
+      <ul>
+        <li>只有<strong>在“参与分析的分潮”中勾选了 Sa 或 SSa</strong>，借用值才会出现在成果里；记录不足 1 年 / 2 年时这两个分潮默认不勾选，填写借用值后需手动勾选。</li>
+        <li>记录长度足够时，Sa / SSa 由实测资料独立估计，本卡片填写的数值<strong>被忽略</strong>。</li>
+        <li>借用分潮不参与拟合，因此<strong>不会改变残差中误差、R² 与主要分潮成果</strong>，只影响深度基准面 L 值中的长周期项。</li>
+        <li>借用值默认 0 m / 0°，等价于忽略该分潮。若长期站在邻近海域且潮型相近，应填入其 Sa、SSa 振幅与迟角。</li>
+      </ul>
+
+      <h3>4.2 填写格式</h3>
+      <ul>
+        <li><strong>Sa 振幅 / SSa 振幅</strong>：单位米，步长 0.001，允许负值以外的常规正振幅；</li>
+        <li><strong>Sa 迟角 / SSa 迟角</strong>：单位度，步长 0.1，取值 0°～360°；</li>
+        <li>迟角基准必须与“数据与检查”面板中选择的时间基准一致（默认北京时）。</li>
+      </ul>
+
+      <div class="callout warn">
+        <span class="t">借用值的来源要有据可查</span>
+        借用值应取自邻近长期验潮站正式分析成果，并在成果报告中注明借用站点与资料年份（J.3.3）。若随意填写，会直接传递到深度基准面结果中。
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section id="s5">
+      <h2><span class="no">05</span>参与分析的分潮</h2>
+      <p class="lead">卡片列出软件支持的 13 个主要分潮，勾选者进入最小二乘解算，未勾选者完全不参与。</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th style="width:80px">分潮</th><th style="width:90px">类型</th><th class="num" style="width:110px">角速率 (°/h)</th><th style="width:110px">默认状态</th><th>说明</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="name">Sa</td><td>长周期</td><td class="num">0.041067</td><td><span class="pill ok">满 1 年自动勾选</span></td><td>年周期，需 1 年以上资料</td></tr>
+            <tr><td class="name">SSa</td><td>长周期</td><td class="num">0.082137</td><td><span class="pill ok">满 2 年自动勾选</span></td><td>半年周期，需 2 年以上资料</td></tr>
+            <tr><td class="name">Q1</td><td>全日</td><td class="num">13.398661</td><td><span class="pill ok">勾选</span></td><td>主要全日分潮，短资料常被约束</td></tr>
+            <tr><td class="name">O1</td><td>全日</td><td class="num">13.943036</td><td><span class="pill ok">勾选</span></td><td>主要全日分潮</td></tr>
+            <tr><td class="name">P1</td><td>全日</td><td class="num">14.958931</td><td><span class="pill ok">勾选</span></td><td>与 K1 频率接近，短资料需约束</td></tr>
+            <tr><td class="name">K1</td><td>全日</td><td class="num">15.041069</td><td><span class="pill ok">勾选</span></td><td>主要全日分潮</td></tr>
+            <tr><td class="name">N2</td><td>半日</td><td class="num">28.439730</td><td><span class="pill ok">勾选</span></td><td>与 M2 频率接近，短资料需约束</td></tr>
+            <tr><td class="name">M2</td><td>半日</td><td class="num">28.984104</td><td><span class="pill ok">勾选</span></td><td>主太阴半日分潮，必须保留</td></tr>
+            <tr><td class="name">S2</td><td>半日</td><td class="num">30.000000</td><td><span class="pill ok">勾选</span></td><td>主太阳半日分潮，必须保留</td></tr>
+            <tr><td class="name">K2</td><td>半日</td><td class="num">30.082137</td><td><span class="pill ok">勾选</span></td><td>与 S2 频率接近，短资料需约束</td></tr>
+            <tr><td class="name">M4</td><td>浅水</td><td class="num">57.968208</td><td><span class="pill ok">勾选</span></td><td>浅海四分潮，反映浅水变形</td></tr>
+            <tr><td class="name">MS4</td><td>浅水</td><td class="num">58.984104</td><td><span class="pill ok">勾选</span></td><td>浅海四分潮</td></tr>
+            <tr><td class="name">M6</td><td>浅水</td><td class="num">86.952312</td><td><span class="pill ok">勾选</span></td><td>浅海六分潮，量级小</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">载入数据后，11 个主要分潮默认勾选；Sa 在记录满 1 年时自动勾选，SSa 在满 2 年时自动勾选。每个复选框右侧的小字为该分潮角速率，保留两位小数。</p>
+
+      <h3>5.1 勾选原则</h3>
+      <ul>
+        <li><strong>M2、S2、K1、O1 建议始终保留</strong>，它们决定潮型与主要潮差，取消后成果失去工程意义。</li>
+        <li><strong>浅水分潮按海区取舍</strong>：象山港、河口等浅水效应显著的海区应保留 M4、MS4；开阔深水区可取消 M6 以降低参数相关性。</li>
+        <li><strong>取消勾选会改变分辨判定</strong>：Rayleigh 表的“最近分潮”从当前勾选集合中查找，取消某个分潮后，其余分潮的所需记录长度可能随之变化。</li>
+        <li><strong>至少保留一个可独立估计的分潮</strong>，否则分析会以“没有可独立估计的分潮”失败。</li>
+        <li>取消 Sa、SSa 后，深度基准面计算中的长周期项按 0 处理（除非改勾并填写借用值）。</li>
+      </ul>
+
+      <div class="callout">
+        <span class="t">操作小技巧</span>
+        勾选或取消任一分潮后，下方 Rayleigh 表与差比表说明会立即刷新，无需先点“开始调和分析”。可借此在正式解算前反复比较不同分潮组合的分辨状况。
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section id="s6">
+      <h2><span class="no">06</span>Rayleigh 分辨与差比约束</h2>
+      <p class="lead">这张只读表回答一个问题：以当前资料长度，每个分潮能否与集合中频率最接近的分潮分离。</p>
+
+      <h3>6.1 表头含义</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th style="width:120px">列</th><th>含义</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="name">分潮</td><td>当前勾选的某个分潮</td></tr>
+            <tr><td class="name">最近分潮</td><td>在<strong>已勾选</strong>的分潮中，与它角速率差最小的那一个</td></tr>
+            <tr><td class="name">角速率差</td><td>两者角速率之差的绝对值，单位 °/h，保留 4 位小数</td></tr>
+            <tr><td class="name">所需记录长度</td><td>满足 Rayleigh 准则所需的最短记录，单位 d</td></tr>
+            <tr><td class="name">当前资料</td><td>实际记录跨度，单位 d；未载入数据时显示“—”</td></tr>
+            <tr><td class="name">处理方式</td><td>状态标签 + 该分潮本次将如何被处理</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>所需记录长度按下式计算，1 个完整周期即满足 Rayleigh 准则：</p>
+      <div class="formula">R(d) = 360 / |σ<sub>i</sub> − σ<sub>j</sub>| / 24</div>
+
+      <h3>6.2 状态标签</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th style="width:110px">标签</th><th style="width:220px">处理方式文字</th><th>含义</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><span class="pill tied">约束</span></td><td>差比约束于 K1（示例）</td><td>该分潮已在差比表中勾选，将与主分潮联合求解</td></tr>
+            <tr><td><span class="pill free">满足</span></td><td>独立估计 / 独立估计（含随从分潮）</td><td>记录长度达到分辨要求，自由估计；“含随从分潮”表示有分潮被约束到它身上</td></tr>
+            <tr><td><span class="pill bad">不足</span></td><td>记录不足，建议施加差比约束</td><td>记录长度短于所需值，且未施加约束，成果可信度低</td></tr>
+            <tr><td><span class="pill borrowed">待定</span></td><td>载入数据后判定</td><td>尚未载入数据，无法判定</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>卡片右上角的标签给出汇总：<code>全部满足 Rayleigh 条件</code>、<code>N 个分潮不满足分辨条件</code>、<code>待载入数据</code> 或 <code>未选择分潮</code>。</p>
+
+      <h3>6.3 默认 11 分潮的所需记录长度</h3>
+      <p>在默认勾选（不含 Sa、SSa）且资料连续的情况下，各分潮与其最近分潮的关系固定如下：</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>分潮</th><th>最近分潮</th><th class="num">角速率差 (°/h)</th><th class="num">所需记录 (d)</th><th>分潮</th><th>最近分潮</th><th class="num">角速率差 (°/h)</th><th class="num">所需记录 (d)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="name">Q1</td><td>O1</td><td class="num">0.5444</td><td class="num">27.6</td><td class="name">N2</td><td>M2</td><td class="num">0.5444</td><td class="num">27.6</td></tr>
+            <tr><td class="name">O1</td><td>Q1</td><td class="num">0.5444</td><td class="num">27.6</td><td class="name">M2</td><td>N2</td><td class="num">0.5444</td><td class="num">27.6</td></tr>
+            <tr><td class="name">P1</td><td>K1</td><td class="num">0.0821</td><td class="num">182.6</td><td class="name">S2</td><td>K2</td><td class="num">0.0821</td><td class="num">182.6</td></tr>
+            <tr><td class="name">K1</td><td>P1</td><td class="num">0.0821</td><td class="num">182.6</td><td class="name">K2</td><td>S2</td><td class="num">0.0821</td><td class="num">182.6</td></tr>
+            <tr><td class="name">M4</td><td>MS4</td><td class="num">1.0159</td><td class="num">14.8</td><td class="name">M6</td><td>MS4</td><td class="num">27.9682</td><td class="num">0.5</td></tr>
+            <tr><td class="name">MS4</td><td>M4</td><td class="num">1.0159</td><td class="num">14.8</td><td colspan="4"></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">勾选 Sa / SSa 后，两者互为最近分潮，所需记录长度变为 365.3 d。</p>
+
+      <div class="callout warn">
+        <span class="t">M2 / S2 / M4 / MS4 没有默认差比关系</span>
+        这四组频率相近的分潮在差比表中没有对应行。资料不足 14.8 d 时，它们会在表中显示“不足”，但无法通过勾选差比来解决，只能延长观测、取消部分浅水分潮，或接受成果精度下降（此时消息条会给出“记录短于 14.8 d”的告警）。
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section id="s7">
+      <h2><span class="no">07</span>差比关系参数</h2>
+      <p class="lead">差比表把“无法分辨的随从分潮”用振幅比 κ 与迟角差 φ 绑定到主分潮上，从而减少未知数。</p>
+
+      <div class="formula">H<sub>随从</sub> = κ · H<sub>主</sub>　　g<sub>随从</sub> = g<sub>主</sub> + φ</div>
+
+      <h3>7.1 默认参数</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th style="width:110px">随从分潮</th><th style="width:100px">主分潮</th><th class="num" style="width:120px">默认 κ</th><th class="num" style="width:120px">默认 φ (°)</th><th class="num" style="width:140px">独立估计所需 (d)</th><th>载入数据时自动勾选条件</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="name">P1</td><td>K1</td><td class="num">0.33093</td><td class="num">0</td><td class="num">182.6</td><td>记录 &lt; 182.6 d</td></tr>
+            <tr><td class="name">K2</td><td>S2</td><td class="num">0.27215</td><td class="num">0</td><td class="num">182.6</td><td>记录 &lt; 182.6 d</td></tr>
+            <tr><td class="name">N2</td><td>M2</td><td class="num">0.19000</td><td class="num">0</td><td class="num">27.6</td><td>记录 &lt; 27.6 d</td></tr>
+            <tr><td class="name">Q1</td><td>O1</td><td class="num">0.19000</td><td class="num">0</td><td class="num">27.6</td><td>记录 &lt; 27.6 d</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>7.2 勾选与数值修改</h3>
+      <ul>
+        <li><strong>勾选</strong>：该随从分潮不再作为独立未知数，而是按 κ、φ 与主分潮联动；“处理”列显示“约束（需 X d）”。</li>
+        <li><strong>取消勾选</strong>：该分潮自由估计，“处理”列显示“自由估计（需 X d）”，即使资料长度不足也照常估计，此时应关注 Rayleigh 表的“不足”提示。</li>
+        <li><strong>自动初始化</strong>：每次载入或粘贴新数据时，系统按记录时长自动重置四行的勾选状态（规则见上表最后一列）；之后的手动调整一直保留到下次载入数据。</li>
+        <li><strong>修改 κ、φ</strong>：直接在表格内输入，κ 步长 0.00001，φ 步长 0.1°；修改后需重新分析才生效。</li>
+        <li>若随从分潮或主分潮在“参与分析的分潮”中被取消，对应差比行<strong>不会生效</strong>（算法会跳过）。</li>
+      </ul>
+
+      <h3>7.3 参数取值建议</h3>
+      <ul>
+        <li><strong>优先采用邻近长期验潮站的实际分析结果</strong>计算 κ、φ，而不是默认经验值（附录 I.5）。</li>
+        <li>默认 φ = 0° 只是缺乏资料时的简化假设；若长期站成果显示明显迟角差（如河口区可达数度），应据实填写。</li>
+        <li>κ 的数量级可作合理性检查：P1/K1 约 0.33、K2/S2 约 0.27、N2/M2 与 Q1/O1 约 0.19；若成果中随从分潮振幅异常，先核对 κ。</li>
+        <li>短期站（&lt; 30 d）通常四行全部勾选；30 d 以上 N2、Q1 转为自由估计；满半年后 P1、K2 也可自由估计。</li>
+      </ul>
+
+      <div class="callout">
+        <span class="t">约束不等于“更准”</span>
+        差比约束的精度完全取决于 κ、φ 的可靠性。若借用值来自潮型差异较大的海区，约束反而会把误差带入主分潮，此时宁可取消勾选并接受较大的形式误差。
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section id="s8">
+      <h2><span class="no">08</span>执行调和分析</h2>
+      <p class="lead">右上角“开始调和分析”按钮是设置的唯一执行入口，未载入数据时为禁用状态。</p>
+
+      <h3>8.1 前置条件</h3>
+      <ul>
+        <li>已在“数据与检查”面板载入或粘贴有效记录（至少 24 个有效样本，且水位有变化）；</li>
+        <li>“参与分析的分潮”至少勾选一个分潮；</li>
+        <li>时间基准、水位单位已在“数据与检查”面板设置正确。</li>
+      </ul>
+
+      <h3>8.2 点击后的处理流程</h3>
+      <ol class="steps">
+        <li>收集模式、分潮集合、差比参数与长周期借用值，组装为一次分析请求。</li>
+        <li>按所选模式逐时计算天文变量、平衡潮角与交点订正（f、u）；超长期模式取 f = 1、u = 0。</li>
+        <li>对记录不足 1 年（Sa）或 2 年（SSa）的长周期分潮，改用借用值并标记为“借用值”。</li>
+        <li>组成法方程并求解；若法方程奇异，自动加入极小岭参数重试一次。</li>
+        <li>按 3.5σ 准则（基于残差中位数绝对偏差）迭代剔除粗差，最多 2 轮，单轮剔除比例不超过 10%。</li>
+        <li>由协方差矩阵传播振幅与迟角精度，输出 σH、σg。</li>
+        <li>计算平均海面、残差中误差、决定系数 R²、单位权中误差，并跳转到“调和常数”面板。</li>
+      </ol>
+
+      <h3>8.3 成功反馈</h3>
+      <p>消息条显示绿色摘要，例如：</p>
+      <div class="formula">分析完成：9 个分潮独立估计，2 个分潮差比约束，残差中误差 1.02 cm。已剔除粗差 3 个。</div>
+      <p>若有告警，会在摘要下方逐行列出。常见告警：</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:260px">告警文案</th><th>含义与建议</th></tr></thead>
+          <tbody>
+            <tr><td>观测时长不足 3 d，分析结果仅供内部参考</td><td>资料过短，成果不具备工程使用价值</td></tr>
+            <tr><td>观测时长不足 15 d，差比关系主导，分潮精度有限</td><td>多数分潮依赖约束，需谨慎使用</td></tr>
+            <tr><td>观测时长不足 30 d，低于短期验潮站要求（9.1.2）</td><td>不满足短期验潮站最低观测时长</td></tr>
+            <tr><td>记录短于 14.8 d，M2 与 S2 不满足 Rayleigh 分辨条件，主要半日分潮成果应谨慎使用</td><td>主要半日分潮无法分离，应延长观测</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>同时，顶部状态栏显示“分析完成 · short / long / verylong 模式”，成果页统计卡片显示中文模式名。</p>
+
+      <h3>8.4 失败反馈</h3>
+      <p>失败时消息条转为红色，内容为“分析失败：+ 具体原因”，界面停留在本面板。可能原因：</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:340px">提示文案</th><th>处理办法</th></tr></thead>
+          <tbody>
+            <tr><td>有效样本不足 24 个，无法进行调和分析</td><td>补充数据，或检查数据格式是否被大量跳过</td></tr>
+            <tr><td>观测时间跨度为零，无法分析</td><td>所有记录时刻相同，检查时间列解析</td></tr>
+            <tr><td>水位序列无变化，无法进行调和分析</td><td>数据可能为常数或缺测占位值，检查原始文件</td></tr>
+            <tr><td>没有可独立估计的分潮</td><td>所有勾选分潮均被差比约束或转为借用值；取消部分差比勾选，或增选主分潮</td></tr>
+            <tr><td>有效样本数不足以估计 N 个参数</td><td>减少参与分潮数量，或延长记录</td></tr>
+            <tr><td>法方程奇异，无法求解（可能观测时段过短或分潮共线）</td><td>缩短分潮集合，避免同时勾选强相关分潮</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section id="s9">
+      <h2><span class="no">09</span>推荐配置速查</h2>
+      <p class="lead">按常见资料长度给出建议设置。假设数据连续、按默认 11 分潮勾选。</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:100px">资料长度</th>
+              <th style="width:110px">自动模式</th>
+              <th style="width:190px">载入后默认差比勾选</th>
+              <th>说明</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="name">7 d</td>
+              <td>短期</td>
+              <td>P1、K2、N2、Q1 全部勾选</td>
+              <td>临时站应急使用；M2/S2、M4/MS4 仍不满足分辨，消息条会告警</td>
+            </tr>
+            <tr>
+              <td class="name">30 d</td>
+              <td>短期</td>
+              <td>P1、K2 勾选；N2、Q1 自由</td>
+              <td>满足短期验潮站最低时长（9.1.2），成果可用于一般工程</td>
+            </tr>
+            <tr>
+              <td class="name">90 d</td>
+              <td>短期</td>
+              <td>P1、K2 勾选</td>
+              <td>N2、Q1 已可独立估计；P1、K2 仍依赖差比</td>
+            </tr>
+            <tr>
+              <td class="name">1 年</td>
+              <td>长期</td>
+              <td>无</td>
+              <td>11 个主要分潮独立估计；Sa 满 1 年自动勾选，共 12 个</td>
+            </tr>
+            <tr>
+              <td class="name">2 年</td>
+              <td>长期</td>
+              <td>无</td>
+              <td>Sa、SSa 均自动勾选，13 个分潮全部独立估计，季节信号不再落入残差</td>
+            </tr>
+            <tr>
+              <td class="name">≥ 18.6 年</td>
+              <td>超长期</td>
+              <td>无</td>
+              <td>关闭交点订正，适合基准面长期稳定性分析</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-2" style="margin-top:16px">
+        <div class="mini-card">
+          <h4>短期站（&lt; 1 年）</h4>
+          <p>模式：短期资料；保留默认差比勾选；借用值填写邻近长期站的 Sa、SSa；分析后重点查看 Rayleigh 表是否仍有“不足”。</p>
+        </div>
+        <div class="mini-card">
+          <h4>长期站（≥ 1 年）</h4>
+          <p>模式：长期资料；取消全部差比勾选；勾选 Sa、SSa 让资料自行估计；核对成果页 σH、σg 是否达到厘米级。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section id="s10">
+      <h2><span class="no">10</span>与其他面板的耦合</h2>
+      <p class="lead">有三个影响分析结果的参数不在本面板，而在“数据与检查”面板中设置。</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th style="width:150px">参数</th><th style="width:150px">所在位置</th><th>对分析的影响</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="name">时间基准</td>
+              <td>数据与检查 → 北京时 / UTC</td>
+              <td>决定记录时刻的绝对时间与迟角 g 的基准。切换后必须重新载入数据，界面会提示“请重新载入数据以统一迟角基准”；载入后自检条会核对文件时区标注与实际解析结果。</td>
+            </tr>
+            <tr>
+              <td class="name">水位单位</td>
+              <td>数据与检查 → 米 / 厘米</td>
+              <td>厘米数据在载入时乘以 0.01 换算为米。载入后再切换单位不会自动换算已载入数据，需重新载入。</td>
+            </tr>
+            <tr>
+              <td class="name">自动剔除粗差（3.5σ）</td>
+              <td>数据与检查 → 复选框，默认勾选</td>
+              <td>控制分析中是否执行粗差剔除。取消后全部样本参与解算，残差中误差可能明显增大。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>此外，本面板的设置只在当前页面会话内有效：软件不写入本地存储，刷新或关闭页面后恢复默认值（自动判定、Sa/SSa 不勾选、差比按新载入数据重新判定）。</p>
+
+      <h3>10.1 时间基准自检</h3>
+      <p>载入数据后，“质量检查”卡片下方会出现时间基准自检条，自动识别文件中的时区信息并给出结论：</p>
+      <ul>
+        <li><b>带 Z / ±00:00</b>：按绝对时刻解析；当前为北京时则显示为北京时，并标注“已换算为北京时”；</li>
+        <li><b>带 +08:00</b>：按绝对时刻解析，与北京时设置一致；</li>
+        <li><b>仅表头标注 UTC</b>：时间戳本身无偏移，若按北京时解析会产生 8 小时偏差，自检条变黄并出现“整体 +8 h 换算”按钮；</li>
+        <li><b>未标注</b>：按当前设置解析，自检条保持中性提示。</li>
+      </ul>
+      <div class="callout warn">
+        <span class="t">换算按钮只平移时间，不改水位</span>
+        点击“整体 +8 h 换算”会把全部记录时刻加 8 小时并重新检查，适用于“表头写 UTC、时间戳无偏移”的资料；若文件本身已是北京时，请勿点击，否则会人为造成 8 小时偏差。
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section id="s11">
+      <h2><span class="no">11</span>常见问题</h2>
+
+      <h3>Q1：Rayleigh 表显示“不足”，但差比表里没有对应行怎么办？</h3>
+      <p>说明该分潮（典型为 M2、S2、M4、MS4）在软件中没有预设差比关系。可选做法：延长观测至所需天数；取消与它频率接近的浅水分潮以拉大角速率差；或接受该分潮精度下降，并在报告中说明。</p>
+
+      <h3>Q2：为什么勾选了 Sa，成果表里却显示“借用值”且振幅为 0？</h3>
+      <p>记录长度不足 1 年时，Sa 不参与最小二乘，直接采用“长周期分潮借用值”卡片中的数值。默认值为 0，因此显示 0。填写邻近长期站的 Sa 振幅与迟角即可。</p>
+
+      <h3>Q3：改了差比 κ 或 φ，成果没有变化？</h3>
+      <p>差比参数只在点击“开始调和分析”时读取。修改后必须重新分析；同时确认对应行已勾选，且主、随从分潮都在“参与分析的分潮”中被勾选。</p>
+
+      <h3>Q4：30 d 资料为什么 N2、Q1 没有被自动约束？</h3>
+      <p>两者独立估计所需记录为 27.6 d，30 d 已满足，因此载入数据时系统不再默认勾选。若仍希望约束，可手动勾选，但这会浪费已有的分辨能力。</p>
+
+      <h3>Q5：取消 M4、MS4 后，Rayleigh 表的数值为什么变了？</h3>
+      <p>“最近分潮”只在当前勾选集合中查找。取消浅水分潮后，其余分潮的最近邻可能改变，所需记录长度也随之变化，这是正常行为。</p>
+
+      <h3>Q6：分析成功但残差中误差很大（&gt; 10 cm）？</h3>
+      <p>依次检查：数据单位是否选错（厘米当米）；时间列是否被正确解析；是否存在未识别的缺测值；分潮集合是否遗漏了该海区显著的浅水分潮；粗差剔除是否被人为关闭。</p>
+
+      <h3>Q7：同一份数据，短期模式和长期模式结果差异明显吗？</h3>
+      <p>两种模式的交点订正均逐时计算，差异主要来自差比勾选状态与成果标注；若资料接近 1 年，两种模式的主要分潮振幅差异通常在毫米级。超长期模式关闭交点订正，与长期模式可有厘米级差异。</p>
+
+      <h3>Q8：可以只做一次分析就改设置反复比较吗？</h3>
+      <p>可以。每次点击“开始调和分析”都会用当前设置重新解算并覆盖旧成果；建议在成果报告中记录最终采用的模式、分潮集合与差比参数，便于复现。</p>
+    </section>
+
+    <!-- 12 -->
+    <section id="s12">
+      <h2><span class="no">12</span>规范条文对照</h2>
+      <p class="lead">本面板各控件与 GB 12327—2022 条文的对应关系。</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th style="width:190px">条文</th><th style="width:200px">对应控件</th><th>实现要点</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>9.4.3 潮汐调和分析</td><td>整个面板</td><td>以最小二乘拟合水位序列，输出各分潮调和常数与精度</td></tr>
+            <tr><td>9.1.2 短期验潮站观测时长</td><td>分析消息条告警</td><td>记录不足 30 d 时提示低于短期站要求</td></tr>
+            <tr><td>附录 I.4 长期资料分析</td><td>分析模式 → 长期 / 超长期</td><td>逐时计算交点因子 f 与订正角 u；超长期取 f = 1、u = 0</td></tr>
+            <tr><td>附录 I.5 短期资料分析</td><td>分析模式 → 短期；差比关系表</td><td>对不可分辨分潮施加差比约束，与主分潮联合求解</td></tr>
+            <tr><td>附录 I 分潮角速率</td><td>参与分析的分潮卡片</td><td>13 个分潮角速率与表 I.2 一致（误差 &lt; 5×10⁻⁶ °/h）</td></tr>
+            <tr><td>J.3.3 长周期分潮借用</td><td>长周期分潮借用值</td><td>Sa、SSa 资料不足时借用邻近长期站成果，仅用于基准面计算</td></tr>
+            <tr><td>J.1 深度基准面组合法</td><td>借用值的下游影响</td><td>L 值中的长周期项取自本面板的借用值或独立估计结果</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout">
+        <span class="t">使用顺序提醒</span>
+        数据与检查（时区、单位、粗差）→ 分析设置（模式、分潮、差比、借用值）→ 开始调和分析 → 调和常数 → 深度基准面 → 基准传递 → 成果报告。分析设置是承上启下的关键一步，改动后下游成果都需要重新生成。
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  潮汐调和分析系统 · 分析设置使用说明 · 依据 GB 12327—2022《海道测量规范》 · 本文档描述的行为与软件实际实现一致，界面文案以运行版本为准。
+</footer>
+
+</body>
+</html>
